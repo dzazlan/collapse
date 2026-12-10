@@ -75,13 +75,13 @@ function genLevel(n) {
 function build(L, M) {
   const { Engine, Bodies, Composite, Constraint, Events, Body } = M;
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8, constraintIterations: 6 });
-  engine.gravity.y = 1;
+  engine.gravity.y = 1.9;
   const ground = Bodies.rectangle(0, GROUND + 200, 6000, 400, { isStatic: true, friction: 0.9, label: 'ground' });
   const cells = []; const map = {};
   const x0 = -L.W * S / 2 + S / 2;
   for (let f = 0; f < L.floors; f++) for (let c = 0; c < L.W; c++) {
     if (!L.grid[f][c]) continue;
-    const b = Bodies.rectangle(x0 + c * S, GROUND - S / 2 - f * S, S, S, { friction: 0.8, frictionStatic: 1.2, restitution: 0.02, density: 0.004, label: 'cell', slop: 0.02 });
+    const b = Bodies.rectangle(x0 + c * S, GROUND - S / 2 - f * S, S, S, { friction: 0.8, frictionStatic: 1.2, restitution: 0, density: 0.004, frictionAir: 0.004, label: 'cell', slop: 0.02 });
     b.cell = { c, f, joints: [], seed: (c * 31 + f * 17) % 7 }; b.isSleeping = false;
     cells.push(b); map[c + ',' + f] = b;
   }
@@ -130,8 +130,8 @@ function crumble(st, b) {
   b.rubble = true; st.crumbles = (st.crumbles || 0) + 1;
   const r = ((b.id * 9301 + 49297) % 233280) / 233280;
   Body.scale(b, 0.8, 0.42);
-  Body.setVelocity(b, { x: b.velocity.x + (r - 0.5) * 3, y: b.velocity.y });
-  Body.setAngularVelocity(b, (r - 0.5) * 0.25);
+  Body.setVelocity(b, { x: b.velocity.x * 0.6 + (r - 0.5) * 1.2, y: b.velocity.y });
+  Body.setAngularVelocity(b, (r - 0.5) * 0.12);
   st.onCrumble && st.onCrumble(b);
 }
 // charges: [{c,f,order}]
@@ -155,7 +155,7 @@ function blast(st, ch) {
     if (d < S * 1.6) breakBody(st, o);
     if (d < S * 1.15 && !o.rubble) crumble(st, o);
     if (d < S * 2.6) {
-      const k = (1 - d / (S * 2.6)) * 0.014 * o.mass;
+      const k = (1 - d / (S * 2.6)) * 0.011 * o.mass;
       Body.applyForce(o, o.position, { x: dx / d * k, y: dy / d * k - k * 0.2 });
     }
   }
