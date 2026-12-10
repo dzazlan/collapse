@@ -1,0 +1,6 @@
+# Rebuilds index.html from src/ (self-contained single file)
+s = open('src/src.html').read()
+s = s.replace('<!--MATTER-->', open('src/matter.min.js').read())
+s = s.replace('<!--CAL-->', 'window.KA_CAL=' + open('src/cal.json').read() + ';')
+s = s.replace('<!--CORE-->', open('src/core.js').read())
+open('index.html', 'w').write(s)
